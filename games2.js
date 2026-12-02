@@ -3,7 +3,7 @@
 // Подключается после script.js. Использует saveScore() и ALL_VIEWS оттуда.
 // =====================================================
 (function () {
-  const IDS = ["memory", "whack", "simon", "mines"];
+  const IDS = ["memory", "whack", "simon", "mines", "voxel"];
   IDS.forEach((id) => ALL_VIEWS.push(id));
 
   // общий каркас экрана игры
@@ -40,11 +40,42 @@
        <button id="mines-flag" class="mt-3 px-4 py-1.5 bg-[#070913] border border-yellow-500/40 rounded-lg text-xs font-bold text-yellow-300 cursor-pointer">🚩 Флажок: выкл</button>`),
   );
 
+
+  // ---------- VOXEL WORLD (большой экран, iframe) ----------
+  $("#main-content").append(`
+    <div id="voxel-view" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button class="back-home-btn px-4 py-2 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/30 rounded-xl text-sm font-semibold text-gray-300 hover:text-white flex items-center space-x-2 transition-all cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i><span>Back to Hub</span>
+        </button>
+        <button id="voxel-full" class="px-4 py-2 bg-[#131c31] border border-purple-500/30 rounded-xl text-sm font-semibold text-gray-300 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-expand mr-2"></i>На весь экран
+        </button>
+      </div>
+      <iframe id="voxel-frame" allowfullscreen allow="fullscreen; pointer-lock"
+        class="w-full rounded-2xl border border-purple-500/30 bg-[#070913]" style="height:78vh"></iframe>
+    </div>`);
+  $("#voxel-full").on("click", () => {
+    const f = $("#voxel-frame")[0];
+    (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f);
+  });
+  // очки из iframe -> таблица scores
+  window.addEventListener("message", (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "4fun-score") return;
+    if (e.data.game !== "voxel") return;
+    const sc = Number(e.data.score), t = Number(e.data.time);
+    if (Number.isFinite(sc) && sc > 0) saveScore("voxel", sc, Number.isFinite(t) ? t : 0);
+  });
+
   const timers = { memory: null, whack: [], simon: null, mines: null };
   const status = (id, t) => $(`#${id}-status`).text(t);
 
   // остановка таймеров при выходе из игры
   window.stopExtraGames = function (current) {
+    // iframe грузим только при входе в игру и выгружаем при выходе (экономит видеокарту)
+    const fr = $("#voxel-frame");
+    if (current === "voxel" && !fr.attr("src")) fr.attr("src", "games/voxel.html");
+    if (current !== "voxel" && fr.attr("src")) fr.removeAttr("src");
     if (current !== "whack") {
       timers.whack.forEach(clearInterval);
       timers.whack = [];
