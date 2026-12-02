@@ -149,6 +149,7 @@ function switchView(viewName) {
 
   if (viewName !== "snake" && snakeGameInterval) clearInterval(snakeGameInterval);
   if (viewName !== "flappy" && flappyInterval) clearInterval(flappyInterval);
+  if (window.stopExtraGames) window.stopExtraGames(viewName);
   if (viewName === "2048") init2048();
   if (viewName === "home") refreshCatalogSilently();
 }
