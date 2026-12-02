@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4FUN - Mini Games Hub & Retro Arcade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="config.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                blue: "#3b82f6",
+                purple: "#8b5cf6",
+                pink: "#ec4899",
+                dark: "#0b0f19",
+                card: "#131c31",
+              },
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              orbitron: ["Orbitron", "sans-serif"],
+            },
+            boxShadow: {
+              neon: "0 0 20px rgba(139, 92, 246, 0.4)",
+              "neon-pink": "0 0 25px rgba(236, 72, 153, 0.5)",
+              "neon-blue": "0 0 25px rgba(59, 130, 246, 0.5)",
+              "neon-green": "0 0 25px rgba(16, 185, 129, 0.5)",
+              "neon-purple": "0 0 25px rgba(139, 92, 246, 0.5)",
+              "neon-yellow": "0 0 25px rgba(234, 179, 8, 0.5)",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="bg-[#070913] text-gray-100 min-h-screen flex flex-col bg-grid-pattern selection:bg-purple-500 selection:text-white"
+  >
+    <header
+      class="sticky top-0 z-50 bg-[#0b0f19]/90 backdrop-blur-md border-b border-purple-900/30 px-4 lg:px-12 py-3.5 flex items-center justify-between shadow-lg"
+    >
+      <div class="flex items-center space-x-8">
+        <div
+          id="logo-home-btn"
+          class="flex items-center space-x-2.5 cursor-pointer group"
+        >
+          <div
+            class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-neon transform group-hover:scale-105 transition-transform duration-300"
+          >
+            <i class="fa-solid fa-gamepad text-white text-xl animate-pulse"></i>
+          </div>
+          <span
+            class="font-orbitron font-black text-2xl tracking-wider bg-gradient-to-r from-blue-400 via-purple-400 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(139,92,246,0.3)]"
+            >4FUN</span
+          >
+        </div>
+
+        <nav
+          class="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-300"
+        >
+          <a
+            href="#"
+            id="nav-home-btn"
+            class="hover:text-pink-400 transition-colors flex items-center space-x-1.5"
+          >
+            <i class="fa-solid fa-compass text-purple-400"></i>
+            <span>Explore</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex-1 max-w-md mx-6 hidden lg:block">
+        <div class="relative group">
+          <div
+            class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-purple-400"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+          <input
+            type="text"
+            id="search-games"
+            placeholder="Search mini games..."
+            class="w-full pl-10 pr-4 py-2 bg-[#131c31]/80 border border-purple-500/30 rounded-full text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-all shadow-inner"
+          />
+          <div
+            class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none"
+          >
+            <kbd
+              class="px-2 py-0.5 text-xs text-purple-300 bg-purple-950/60 border border-purple-800/50 rounded"
+              >/</kbd
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-4">
+        <button
+          id="admin-btn"
+          class="hidden px-3 py-2 text-xs font-bold text-pink-300 border border-pink-500/40 rounded-full hover:bg-pink-500/10 cursor-pointer"
+        >
+          <i class="fa-solid fa-user-shield mr-1"></i>Admin
+        </button>
+        <button
+          id="signin-btn"
+          class="hidden sm:inline-flex px-4 py-2 text-sm font-semibold text-gray-300 hover:text-white transition-colors"
+        >
+          Sign In
+        </button>
+        <button
+          id="signup-btn"
+          class="relative group overflow-hidden rounded-full p-[1px] font-semibold text-sm"
+        >
+          <span
+            class="absolute inset-0 bg-gradient-to-r from-blue-500 via-purple-600 to-pink-500 group-hover:opacity-90 transition-opacity"
+          ></span>
+          <span
+            class="relative px-5 py-2 rounded-full bg-[#0b0f19] flex items-center space-x-2 text-white group-hover:bg-opacity-0 transition-all duration-300"
+          >
+            <span>Play Free</span>
+            <i
+              class="fa-solid fa-arrow-right text-xs transform group-hover:translate-x-1 transition-transform"
+            ></i>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Главное меню / Каталог игр -->
+      <div id="home-view" class="space-y-8">
+        <div
+          class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-purple-900/30 pb-6"
+        >
+          <div>
+            <h1
+              class="font-orbitron font-black text-3xl sm:text-4xl tracking-tight bg-gradient-to-r from-white via-purple-200 to-pink-400 bg-clip-text text-transparent"
+            >
+              Arcade Universe
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">
+              Выберите игру ниже, чтобы сразу погрузиться в процесс.
+            </p>
+          </div>
+        </div>
+
+        <!-- Сетка игр -->
+        <div
+          id="games-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          <!-- Динамически толықтырылады -->
+        </div>
+      </div>
+
+      <!-- Игровой экран: Змейка -->
+      <div id="snake-view" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <button
+            class="back-home-btn px-4 py-2 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/30 rounded-xl text-sm font-semibold text-gray-300 hover:text-white flex items-center space-x-2 transition-all cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Hub</span>
+          </button>
+          <div class="flex items-center space-x-4">
+            <div
+              class="px-4 py-1.5 bg-[#131c31] border border-purple-500/30 rounded-xl text-xs font-orbitron text-purple-300"
+            >
+              SCORE:
+              <span id="snake-score" class="text-pink-400 font-bold text-sm"
+                >0</span
+              >
+            </div>
+            <div
+              class="px-4 py-1.5 bg-[#131c31] border border-purple-500/30 rounded-xl text-xs font-orbitron text-purple-300"
+            >
+              HIGH:
+              <span id="snake-highscore" class="text-blue-400 font-bold text-sm"
+                >0</span
+              >
+            </div>
+          </div>
+        </div>
+        <div
+          class="max-w-2xl mx-auto bg-gradient-to-b from-[#131c31] to-[#0b0f19] p-6 rounded-3xl border border-purple-500/30 shadow-neon text-center relative overflow-hidden"
+        >
+          <div
+            class="absolute -top-24 -right-24 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"
+          ></div>
+          <div
+            class="absolute -bottom-24 -left-24 w-48 h-48 bg-pink-600/20 rounded-full blur-3xl pointer-events-none"
+          ></div>
+          <h2
+            class="font-orbitron font-extrabold text-2xl text-white mb-2 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-500 bg-clip-text text-transparent"
+          >
+            NEON SNAKE ARENA
+          </h2>
+          <p class="text-xs text-gray-400 mb-4">
+            Используйте клавиши со стрелками / WASD или кнопки ниже.
+          </p>
+          <div
+            class="relative inline-block border-2 border-purple-500/50 rounded-2xl overflow-hidden shadow-2xl bg-[#05070f]"
+          >
+            <canvas
+              id="snakeCanvas"
+              width="400"
+              height="400"
+              class="block w-full max-w-[400px] h-auto aspect-square"
+            ></canvas>
+            <div
+              id="game-overlay"
+              class="absolute inset-0 bg-[#0b0f19]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center transition-all"
+            >
+              <div
+                id="overlay-title"
+                class="font-orbitron font-black text-3xl text-pink-500 mb-2 drop-shadow-[0_0_10px_rgba(236,72,153,0.8)]"
+              >
+                READY?
+              </div>
+              <p id="overlay-desc" class="text-sm text-gray-300 mb-6 max-w-xs">
+                Собирайте розовые неоновые сферы и не врезайтесь в стены.
+              </p>
+              <button
+                id="start-snake-btn"
+                class="px-8 py-3 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 hover:opacity-90 text-white font-orbitron font-bold rounded-xl shadow-neon-pink transform hover:scale-105 transition-all text-sm cursor-pointer"
+              >
+                START GAME
+              </button>
+            </div>
+          </div>
+          <div class="mt-6 grid grid-cols-3 gap-2 max-w-[220px] mx-auto">
+            <div></div>
+            <button
+              onclick="changeSnakeDir('UP')"
+              class="p-3.5 bg-[#1a2542] hover:bg-purple-600 text-white rounded-xl border border-purple-500/30 shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <i class="fa-solid fa-chevron-up"></i>
+            </button>
+            <div></div>
+            <button
+              onclick="changeSnakeDir('LEFT')"
+              class="p-3.5 bg-[#1a2542] hover:bg-purple-600 text-white rounded-xl border border-purple-500/30 shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button
+              onclick="changeSnakeDir('DOWN')"
+              class="p-3.5 bg-[#1a2542] hover:bg-purple-600 text-white rounded-xl border border-purple-500/30 shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <button
+              onclick="changeSnakeDir('RIGHT')"
+              class="p-3.5 bg-[#1a2542] hover:bg-purple-600 text-white rounded-xl border border-purple-500/30 shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Игровой экран: Крестики-нолики -->
+      <div id="tictactoe-view" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <button
+            class="back-home-btn px-4 py-2 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/30 rounded-xl text-sm font-semibold text-gray-300 hover:text-white flex items-center space-x-2 transition-all cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Hub</span>
+          </button>
+          <div class="flex items-center space-x-3">
+            <button
+              onclick="setGameMode('ai')"
+              id="mode-ai-btn"
+              class="px-3 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-bold border border-blue-400 transition-all cursor-pointer"
+            >
+              vs ИИ
+            </button>
+            <button
+              onclick="setGameMode('pvp')"
+              id="mode-pvp-btn"
+              class="px-3 py-1.5 bg-[#131c31] text-gray-400 rounded-xl text-xs font-bold border border-purple-500/30 transition-all cursor-pointer"
+            >
+              Двoе
+            </button>
+          </div>
+        </div>
+        <div
+          class="max-w-md mx-auto bg-gradient-to-b from-[#131c31] to-[#0b0f19] p-6 rounded-3xl border border-purple-500/30 shadow-neon text-center relative overflow-hidden"
+        >
+          <div
+            class="absolute -top-24 -right-24 w-48 h-48 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"
+          ></div>
+          <h2
+            class="font-orbitron font-extrabold text-2xl text-white mb-1 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-500 bg-clip-text text-transparent"
+          >
+            CYBER TIC-TAC-TOE
+          </h2>
+          <p id="ttt-status" class="text-xs text-pink-400 font-medium mb-5">
+            Ход игрока: <span class="text-white font-bold">X</span>
+          </p>
+
+          <div
+            class="grid grid-cols-3 gap-3 bg-[#070913] p-4 rounded-2xl border-2 border-purple-500/40 shadow-inner mb-6"
+          >
+            <button
+              onclick="makeMove(0)"
+              class="h-24 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/20 rounded-xl font-orbitron font-black text-4xl flex items-center justify-center transition-all shadow cursor-pointer"
+              id="cell-0"
+            ></button>
+            <button
+              onclick="makeMove(1)"
+              class="h-24 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/20 rounded-xl font-orbitron font-black text-4xl flex items-center justify-center transition-all shadow cursor-pointer"
+              id="cell-1"
+            ></button>
+            <button
+              onclick="makeMove(2)"
+              class="h-24 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/20 rounded-xl font-orbitron font-black text-4xl flex items-center justify-center transition-all shadow cursor-pointer"
+              id="cell-2"
+            ></button>
+            <button
+              onclick="makeMove(3)"
+              class="h-24 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/20 rounded-xl font-orbitron font-black text-4xl flex items-center justify-center transition-all shadow cursor-pointer"
+              id="cell-3"
+            ></button>
+            <button
+              onclick="makeMove(4)"
+              class="h-24 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/20 rounded-xl font-orbitron font-black text-4xl flex items-center justify-center transition-all shadow cursor-pointer"
+              id="cell-4"
+            ></button>
+            <button
+              onclick="makeMove(5)"
+              class="h-24 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/20 rounded-xl font-orbitron font-black text-4xl flex items-center justify-center transition-all shadow cursor-pointer"
+              id="cell-5"
+            ></button>
+            <button
+              onclick="makeMove(6)"
+              class="h-24 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/20 rounded-xl font-orbitron font-black text-4xl flex items-center justify-center transition-all shadow cursor-pointer"
+              id="cell-6"
+            ></button>
+            <button
+              onclick="makeMove(7)"
+              class="h-24 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/20 rounded-xl font-orbitron font-black text-4xl flex items-center justify-center transition-all shadow cursor-pointer"
+              id="cell-7"
+            ></button>
+            <button
+              onclick="makeMove(8)"
+              class="h-24 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/20 rounded-xl font-orbitron font-black text-4xl flex items-center justify-center transition-all shadow cursor-pointer"
+              id="cell-8"
+            ></button>
+          </div>
+
+          <button
+            onclick="resetTicTacToe()"
+            class="w-full py-3 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white font-orbitron font-bold rounded-xl shadow-neon text-sm hover:opacity-90 transition-all cursor-pointer"
+          >
+            ЗАНОВО / ПЕРЕЗАПУСК
+          </button>
+        </div>
+      </div>
+
+      <!-- Игровой экран: Быстрая математика -->
+      <div id="math-view" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <button
+            class="back-home-btn px-4 py-2 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/30 rounded-xl text-sm font-semibold text-gray-300 hover:text-white flex items-center space-x-2 transition-all cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Hub</span>
+          </button>
+          <div class="flex items-center space-x-4">
+            <div
+              class="px-4 py-1.5 bg-[#131c31] border border-purple-500/30 rounded-xl text-xs font-orbitron text-purple-300"
+            >
+              SCORE:
+              <span id="math-score" class="text-emerald-400 font-bold text-sm"
+                >0</span
+              >
+            </div>
+            <div
+              class="px-4 py-1.5 bg-[#131c31] border border-purple-500/30 rounded-xl text-xs font-orbitron text-purple-300"
+            >
+              TIME:
+              <span id="math-timer" class="text-yellow-400 font-bold text-sm"
+                >30s</span
+              >
+            </div>
+          </div>
+        </div>
+        <div
+          class="max-w-md mx-auto bg-gradient-to-b from-[#131c31] to-[#0b0f19] p-6 rounded-3xl border border-emerald-500/30 shadow-neon-green text-center relative overflow-hidden"
+        >
+          <div
+            class="absolute -top-24 -right-24 w-48 h-48 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none"
+          ></div>
+          <h2
+            class="font-orbitron font-extrabold text-2xl text-white mb-2 bg-gradient-to-r from-emerald-400 via-teal-400 to-blue-500 bg-clip-text text-transparent"
+          >
+            QUICK MATH
+          </h2>
+
+          <div id="math-game-card" class="relative">
+            <div
+              id="math-overlay"
+              class="absolute inset-0 bg-[#0b0f19]/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10 rounded-2xl"
+            >
+              <div
+                id="math-overlay-title"
+                class="font-orbitron font-black text-2xl text-emerald-400 mb-2"
+              >
+                SPEED CALC
+              </div>
+              <p
+                id="math-overlay-desc"
+                class="text-xs text-gray-300 mb-6 max-w-xs"
+              >
+                У вас есть 30 секунд. Выбирайте правильный ответ как можно
+                быстрее!
+              </p>
+              <button
+                onclick="startMathGame()"
+                class="px-8 py-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 hover:opacity-90 text-white font-orbitron font-bold rounded-xl shadow-neon-green transition-all text-sm cursor-pointer"
+              >
+                СТАРТ ИГРЫ
+              </button>
+            </div>
+
+            <div
+              class="bg-[#070913] p-6 rounded-2xl border-2 border-emerald-500/30 mb-6 shadow-inner"
+            >
+              <div
+                id="math-question"
+                class="font-orbitron font-black text-4xl text-white tracking-wider my-4"
+              >
+                12 + 8 = ?
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                onclick="checkMathAnswer(0)"
+                id="math-btn-0"
+                class="py-4 bg-[#131c31] hover:bg-emerald-600/30 border border-emerald-500/30 rounded-xl font-orbitron font-bold text-xl text-white transition-all shadow cursor-pointer"
+              ></button>
+              <button
+                onclick="checkMathAnswer(1)"
+                id="math-btn-1"
+                class="py-4 bg-[#131c31] hover:bg-emerald-600/30 border border-emerald-500/30 rounded-xl font-orbitron font-bold text-xl text-white transition-all shadow cursor-pointer"
+              ></button>
+              <button
+                onclick="checkMathAnswer(2)"
+                id="math-btn-2"
+                class="py-4 bg-[#131c31] hover:bg-emerald-600/30 border border-emerald-500/30 rounded-xl font-orbitron font-bold text-xl text-white transition-all shadow cursor-pointer"
+              ></button>
+              <button
+                onclick="checkMathAnswer(3)"
+                id="math-btn-3"
+                class="py-4 bg-[#131c31] hover:bg-emerald-600/30 border border-emerald-500/30 rounded-xl font-orbitron font-bold text-xl text-white transition-all shadow cursor-pointer"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Игровой экран: Fidget Cube -->
+      <div id="fidget-view" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <button
+            class="back-home-btn px-4 py-2 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/30 rounded-xl text-sm font-semibold text-gray-300 hover:text-white flex items-center space-x-2 transition-all cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Hub</span>
+          </button>
+          <div
+            class="px-4 py-1.5 bg-[#131c31] border border-purple-500/30 rounded-xl text-xs font-orbitron text-purple-300"
+          >
+            FIDGET MODE: <span class="text-pink-400 font-bold">RELAX</span>
+          </div>
+        </div>
+
+        <div
+          class="max-w-md mx-auto bg-gradient-to-b from-[#131c31] to-[#0b0f19] p-6 rounded-3xl border border-purple-500/30 shadow-neon text-center relative overflow-hidden"
+        >
+          <div
+            class="absolute -top-24 -right-24 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"
+          ></div>
+          <h2
+            class="font-orbitron font-extrabold text-2xl text-white mb-1 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-500 bg-clip-text text-transparent"
+          >
+            SPACE FIDGET CUBE
+          </h2>
+          <p class="text-xs text-gray-400 mb-6">
+            Взаимодействуйте с элементами кубика и наслаждайтесь звуками.
+          </p>
+
+          <div class="grid grid-cols-2 gap-4 mb-6">
+            <div
+              class="bg-[#070913] p-4 rounded-2xl border border-purple-500/20 flex flex-col items-center justify-between"
+            >
+              <span class="text-xs font-orbitron text-gray-400 mb-3"
+                >Переключатель</span
+              >
+              <div
+                id="fidget-toggle"
+                onclick="toggleFidgetSwitch()"
+                class="w-16 h-28 bg-[#131c31] border-2 border-purple-500/40 rounded-xl p-2 cursor-pointer relative flex flex-col justify-between shadow-inner transition-all"
+              >
+                <div
+                  id="toggle-knob"
+                  class="w-full h-12 bg-gradient-to-tr from-purple-600 to-pink-500 rounded-lg shadow-neon transform transition-transform duration-200 translate-y-0"
+                ></div>
+              </div>
+              <span
+                id="toggle-status"
+                class="text-[10px] font-bold text-pink-400 mt-2"
+                >ON</span
+              >
+            </div>
+
+            <div
+              class="bg-[#070913] p-4 rounded-2xl border border-purple-500/20 flex flex-col items-center justify-between"
+            >
+              <span class="text-xs font-orbitron text-gray-400 mb-3"
+                >Кнопки</span
+              >
+              <div class="grid grid-cols-2 gap-2 w-full my-auto">
+                <button
+                  onclick="playFidgetClick(440)"
+                  class="h-10 bg-[#131c31] hover:bg-purple-600/30 border border-purple-500/30 rounded-xl active:scale-95 transition-all text-purple-300 font-bold shadow cursor-pointer"
+                >
+                  1
+                </button>
+                <button
+                  onclick="playFidgetClick(520)"
+                  class="h-10 bg-[#131c31] hover:bg-purple-600/30 border border-purple-500/30 rounded-xl active:scale-95 transition-all text-purple-300 font-bold shadow cursor-pointer"
+                >
+                  2
+                </button>
+                <button
+                  onclick="playFidgetClick(380)"
+                  class="h-10 bg-[#131c31] hover:bg-purple-600/30 border border-purple-500/30 rounded-xl active:scale-95 transition-all text-purple-300 font-bold shadow cursor-pointer"
+                >
+                  3
+                </button>
+                <button
+                  onclick="playFidgetClick(600)"
+                  class="h-10 bg-[#131c31] hover:bg-purple-600/30 border border-purple-500/30 rounded-xl active:scale-95 transition-all text-purple-300 font-bold shadow cursor-pointer"
+                >
+                  4
+                </button>
+              </div>
+              <span class="text-[10px] text-gray-500 mt-2"
+                >Щелкайте на здоровье</span
+              >
+            </div>
+          </div>
+
+          <div
+            class="bg-[#070913] p-4 rounded-2xl border border-purple-500/20 flex flex-col items-center"
+          >
+            <span class="text-xs font-orbitron text-gray-400 mb-3"
+              >Крутилка</span
+            >
+            <div
+              id="fidget-spinner"
+              onmousedown="startSpinning(event)"
+              ontouchstart="startSpinning(event)"
+              class="w-28 h-28 rounded-full bg-gradient-to-tr from-blue-600 via-purple-600 to-pink-500 p-1 cursor-grab active:cursor-grabbing shadow-neon transform transition-transform"
+            >
+              <div
+                class="w-full h-full rounded-full bg-[#0b0f19] flex items-center justify-center relative overflow-hidden"
+              >
+                <div
+                  id="spinner-ball"
+                  class="w-8 h-8 rounded-full bg-gradient-to-tr from-gray-300 to-white shadow-[0_0_10px_rgba(255,255,255,0.8)] absolute transform transition-transform duration-75"
+                ></div>
+                <i
+                  class="fa-solid fa-compass text-purple-400/40 text-2xl absolute"
+                ></i>
+              </div>
+            </div>
+            <span class="text-[10px] text-gray-400 mt-2"
+              >Крутите мышкой или пальцем</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Игровой экран: 2048 -->
+      <div id="2048-view" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <button
+            class="back-home-btn px-4 py-2 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/30 rounded-xl text-sm font-semibold text-gray-300 hover:text-white flex items-center space-x-2 transition-all cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Hub</span>
+          </button>
+          <div
+            class="px-4 py-1.5 bg-[#131c31] border border-purple-500/30 rounded-xl text-xs font-orbitron text-purple-300"
+          >
+            SCORE:
+            <span id="2048-score" class="text-pink-400 font-bold text-sm"
+              >0</span
+            >
+          </div>
+        </div>
+
+        <div
+          class="max-w-md mx-auto bg-gradient-to-b from-[#131c31] to-[#0b0f19] p-6 rounded-3xl border border-purple-500/30 shadow-neon text-center relative overflow-hidden"
+        >
+          <div
+            class="absolute -top-24 -right-24 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"
+          ></div>
+          <h2
+            class="font-orbitron font-extrabold text-2xl text-white mb-1 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-500 bg-clip-text text-transparent"
+          >
+            NEON 2048
+          </h2>
+          <p class="text-xs text-gray-400 mb-4">
+            Используйте стрелки на клавиатуре или кнопки ниже.
+          </p>
+
+          <div
+            id="board-2048"
+            class="grid grid-cols-4 gap-2.5 bg-[#070913] p-3 rounded-2xl border-2 border-purple-500/30 mb-6 shadow-inner"
+          >
+            <!-- Ячейки сгенерируются в JS -->
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 max-w-[200px] mx-auto mb-4">
+            <div></div>
+            <button
+              onclick="move2048('up')"
+              class="p-3 bg-[#1a2542] hover:bg-purple-600 text-white rounded-xl border border-purple-500/30 shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <i class="fa-solid fa-chevron-up"></i>
+            </button>
+            <div></div>
+            <button
+              onclick="move2048('left')"
+              class="p-3 bg-[#1a2542] hover:bg-purple-600 text-white rounded-xl border border-purple-500/30 shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button
+              onclick="move2048('down')"
+              class="p-3 bg-[#1a2542] hover:bg-purple-600 text-white rounded-xl border border-purple-500/30 shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <button
+              onclick="move2048('right')"
+              class="p-3 bg-[#1a2542] hover:bg-purple-600 text-white rounded-xl border border-purple-500/30 shadow transition-all active:scale-95 cursor-pointer"
+            >
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <button
+            onclick="init2048()"
+            class="w-full py-3 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white font-orbitron font-bold rounded-xl shadow-neon text-sm hover:opacity-90 transition-all cursor-pointer"
+          >
+            НОВАЯ ИГРА
+          </button>
+        </div>
+      </div>
+
+      <!-- Игровой экран: Reaction Test / Clicker -->
+      <div id="reaction-view" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <button
+            class="back-home-btn px-4 py-2 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/30 rounded-xl text-sm font-semibold text-gray-300 hover:text-white flex items-center space-x-2 transition-all cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Hub</span>
+          </button>
+          <div
+            class="px-4 py-1.5 bg-[#131c31] border border-purple-500/30 rounded-xl text-xs font-orbitron text-purple-300"
+          >
+            SCORE:
+            <span id="reaction-score" class="text-pink-400 font-bold text-sm"
+              >0</span
+            >
+          </div>
+        </div>
+
+        <div
+          class="max-w-md mx-auto bg-gradient-to-b from-[#131c31] to-[#0b0f19] p-6 rounded-3xl border border-pink-500/30 shadow-neon-pink text-center relative overflow-hidden"
+        >
+          <div
+            class="absolute -top-24 -right-24 w-48 h-48 bg-pink-600/20 rounded-full blur-3xl pointer-events-none"
+          ></div>
+          <h2
+            class="font-orbitron font-extrabold text-2xl text-white mb-1 bg-gradient-to-r from-pink-400 via-purple-400 to-blue-500 bg-clip-text text-transparent"
+          >
+            REACTION CLICKER
+          </h2>
+          <p class="text-xs text-gray-400 mb-4">
+            Кликайте по светящимся неоновым сфере до истечения 15 секунд!
+          </p>
+
+          <div
+            id="reaction-box"
+            class="relative w-full h-80 bg-[#070913] rounded-2xl border-2 border-pink-500/30 shadow-inner overflow-hidden mb-6 flex items-center justify-center"
+          >
+            <div
+              id="reaction-target"
+              onclick="clickReactionTarget()"
+              class="hidden absolute w-14 h-14 rounded-full bg-gradient-to-tr from-pink-500 to-purple-500 shadow-neon-pink cursor-pointer active:scale-90 transition-transform flex items-center justify-center text-white font-black"
+            >
+              <i class="fa-solid fa-bullseye text-xl"></i>
+            </div>
+
+            <div
+              id="reaction-overlay"
+              class="absolute inset-0 bg-[#0b0f19]/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10"
+            >
+              <div
+                id="reaction-overlay-title"
+                class="font-orbitron font-black text-2xl text-pink-400 mb-2"
+              >
+                SPEED TEST
+              </div>
+              <p
+                id="reaction-overlay-desc"
+                class="text-xs text-gray-300 mb-6 max-w-xs"
+              >
+                Проверьте реакцию. Нажмите кнопку «СТАРТ», чтобы начать!
+              </p>
+              <button
+                onclick="startReactionGame()"
+                class="px-8 py-3 bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 hover:opacity-90 text-white font-orbitron font-bold rounded-xl shadow-neon-pink transition-all text-sm cursor-pointer"
+              >
+                СТАРТ ИГРЫ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Игровой экран: Flappy Bird -->
+      <div id="flappy-view" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <button
+            class="back-home-btn px-4 py-2 bg-[#131c31] hover:bg-[#1a2542] border border-purple-500/30 rounded-xl text-sm font-semibold text-gray-300 hover:text-white flex items-center space-x-2 transition-all cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Hub</span>
+          </button>
+          <div class="flex items-center space-x-4">
+            <div
+              class="px-4 py-1.5 bg-[#131c31] border border-purple-500/30 rounded-xl text-xs font-orbitron text-purple-300"
+            >
+              SCORE:
+              <span id="flappy-score" class="text-yellow-400 font-bold text-sm"
+                >0</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="max-w-2xl mx-auto bg-gradient-to-b from-[#131c31] to-[#0b0f19] p-6 rounded-3xl border border-yellow-500/30 shadow-neon-yellow text-center relative overflow-hidden"
+        >
+          <div
+            class="absolute -top-24 -right-24 w-48 h-48 bg-yellow-600/20 rounded-full blur-3xl pointer-events-none"
+          ></div>
+          <h2
+            class="font-orbitron font-extrabold text-2xl text-white mb-2 bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-500 bg-clip-text text-transparent"
+          >
+            FLAPPY CYBER BIRD
+          </h2>
+          <p class="text-xs text-gray-400 mb-4">
+            Нажимайте ПРОБЕЛ или кликайте мышь / кнопку прыжка, чтобы взлетать.
+          </p>
+
+          <div
+            class="relative inline-block border-2 border-yellow-500/50 rounded-2xl overflow-hidden shadow-2xl bg-[#05070f]"
+          >
+            <canvas
+              id="flappyCanvas"
+              width="360"
+              height="450"
+              class="block w-full max-w-[360px] h-auto aspect-[4/5]"
+            ></canvas>
+
+            <div
+              id="flappy-overlay"
+              class="absolute inset-0 bg-[#0b0f19]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center transition-all"
+            >
+              <div
+                id="flappy-overlay-title"
+                class="font-orbitron font-black text-3xl text-yellow-400 mb-2 drop-shadow-[0_0_10px_rgba(234,179,8,0.8)]"
+              >
+                READY?
+              </div>
+              <p
+                id="flappy-overlay-desc"
+                class="text-sm text-gray-300 mb-6 max-w-xs"
+              >
+                Пролетайте сквозь неоновые колонны и избегайте столкновений.
+              </p>
+              <button
+                onclick="startFlappyGame()"
+                class="px-8 py-3 bg-gradient-to-r from-yellow-500 via-amber-600 to-orange-500 hover:opacity-90 text-white font-orbitron font-bold rounded-xl shadow-neon-yellow transform hover:scale-105 transition-all text-sm cursor-pointer"
+              >
+                START FLIGHT
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button
+              onclick="jumpFlappyBird()"
+              class="px-8 py-3 bg-[#1a2542] hover:bg-yellow-600/30 border border-yellow-500/30 text-yellow-300 font-orbitron font-bold rounded-xl shadow transition-all active:scale-95 cursor-pointer text-sm"
+            >
+              <i class="fa-solid fa-arrow-up mr-2"></i> JUMP / ВЗЛЕТ
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Custom Modal -->
+    <div
+      id="custom-modal"
+      class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4"
+    >
+      <div
+        class="bg-[#131c31] border border-purple-500/40 rounded-2xl max-w-sm w-full p-6 text-center shadow-neon animate-in fade-in zoom-in duration-200"
+      >
+        <div
+          class="w-12 h-12 mx-auto mb-4 rounded-full bg-gradient-to-tr from-blue-600 to-pink-500 flex items-center justify-center text-white text-xl shadow-neon"
+        >
+          <i class="fa-solid fa-gamepad"></i>
+        </div>
+        <h3
+          id="modal-title"
+          class="font-orbitron font-bold text-lg text-white mb-2"
+        ></h3>
+        <p id="modal-text" class="text-sm text-gray-300 mb-6"></p>
+        <button
+          onclick="closeModal()"
+          class="w-full py-2.5 bg-gradient-to-r from-blue-600 to-pink-500 text-white font-semibold rounded-xl text-sm hover:opacity-90 transition-opacity cursor-pointer"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="script.js"></script>
+  </body>
+</html>
