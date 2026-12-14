@@ -74,7 +74,7 @@
   window.stopExtraGames = function (current) {
     // iframe грузим только при входе в игру и выгружаем при выходе (экономит видеокарту)
     const fr = $("#voxel-frame");
-    if (current === "voxel" && !fr.attr("src")) fr.attr("src", "games/voxel.html");
+    if (current === "voxel" && !fr.attr("src")) fr.attr("src", "games/voxel.html?v=4");
     if (current !== "voxel" && fr.attr("src")) fr.removeAttr("src");
     if (current !== "whack") {
       timers.whack.forEach(clearInterval);
