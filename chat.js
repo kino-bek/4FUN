@@ -1,12 +1,14 @@
 // =====================================================
 // ИИ-чат 4FUN: кнопка 💬 + окно. Запросы идут в Supabase Edge Function "chat",
-// ключ ИИ хранится там как секрет и в код сайта не попадает.
+// ключ ИИ хранится там как секрет. История хранится в таблице chat_messages.
 // Использует глобальные sb и currentUser из script.js.
 // =====================================================
 (function () {
-  const history = []; // только в памяти страницы
+  const GREETING = "Привет! Я ИИ-помощник 4FUN. Спросите про игры, управление или что угодно 🙂";
+  const history = [];
   let busy = false;
   let lastSend = 0;
+  let loadedFor = null; // id пользователя, чья история сейчас показана
 
   const $btn = $(`<button id="chat-btn" title="ИИ-помощник" class="hidden fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-2xl shadow-lg shadow-purple-600/40 hover:scale-105 transition-transform cursor-pointer">💬</button>`);
   const $box = $(`
@@ -33,7 +35,31 @@
     return $m;
   }
 
-  addMsg("assistant", "Привет! Я ИИ-помощник 4FUN. Спросите про игры, управление или что угодно 🙂");
+  // сохранить сообщение в таблицу chat_messages
+  async function store(role, content) {
+    if (!currentUser) return;
+    const { error } = await sb.from("chat_messages").insert({ user_id: currentUser.id, role, content });
+    if (error) console.error("chat save error:", error.message);
+  }
+
+  // загрузить последние 40 сообщений пользователя
+  async function loadHistory() {
+    loadedFor = currentUser.id;
+    history.length = 0;
+    $("#chat-log").empty();
+    addMsg("assistant", GREETING);
+    const { data, error } = await sb
+      .from("chat_messages")
+      .select("role, content")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(40);
+    if (error) return console.error("chat load error:", error.message);
+    data.reverse().forEach((m) => {
+      addMsg(m.role, m.content);
+      history.push({ role: m.role, content: m.content });
+    });
+  }
 
   async function send() {
     const text = $("#chat-input").val().trim();
@@ -44,12 +70,17 @@
     $("#chat-input").val("");
     addMsg("user", text);
     history.push({ role: "user", content: text });
+    store("user", text);
     const $wait = addMsg("assistant", "Печатает...");
     try {
-      const { data, error } = await sb.functions.invoke("chat", { body: { messages: history } });
+      // на сервер уходят только последние сообщения, остальное ему не нужно
+      const { data, error } = await sb.functions.invoke("chat", { body: { messages: history.slice(-12) } });
       const reply = error ? "Ошибка связи с сервером ИИ" : data?.reply || "Пустой ответ";
       $wait.find("div").text(reply);
-      if (!error) history.push({ role: "assistant", content: reply });
+      if (!error) {
+        history.push({ role: "assistant", content: reply });
+        store("assistant", reply);
+      }
     } catch (e) {
       $wait.find("div").text("Ошибка связи с сервером ИИ");
     } finally {
@@ -70,13 +101,16 @@
     if (e.type === "keydown" && e.key === "Enter") send();
   });
 
-  // показываем кнопку только вошедшим пользователям
+  // кнопка только для вошедших; при входе загружаем историю, при выходе очищаем
   setInterval(() => {
     const on = !!currentUser;
     $btn.toggleClass("hidden", !on);
-    if (!on) {
-      $box.removeClass("flex").addClass("hidden");
+    if (on && loadedFor !== currentUser.id) loadHistory();
+    if (!on && loadedFor) {
+      loadedFor = null;
       history.length = 0;
+      $("#chat-log").empty();
+      $box.removeClass("flex").addClass("hidden");
     }
   }, 500);
 })();

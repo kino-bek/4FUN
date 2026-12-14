@@ -328,6 +328,7 @@ function openAdminPanel() {
           <button data-tab="games" class="adm-tab px-3 py-1.5 rounded-lg cursor-pointer">Игры</button>
           <button data-tab="users" class="adm-tab px-3 py-1.5 rounded-lg cursor-pointer">Пользователи</button>
           <button data-tab="scores" class="adm-tab px-3 py-1.5 rounded-lg cursor-pointer">Результаты</button>
+          <button data-tab="chat" class="adm-tab px-3 py-1.5 rounded-lg cursor-pointer">Чат</button>
         </div>
         <div id="adm-body" class="overflow-y-auto flex-1 pr-1"></div>
       </div>
@@ -402,6 +403,38 @@ async function showAdminTab(tab) {
           <span class="text-xs text-gray-400"><span class="${u.role === "admin" ? "text-pink-400 font-bold" : ""}">${escapeHtml(u.role)}</span> · ${new Date(u.created_at).toLocaleDateString("ru-RU")}</span>
         </div>`).find(".u-name").text(u.username).end(),
       );
+    });
+  }
+
+  if (tab === "chat") {
+    const { data, error } = await sb
+      .from("chat_messages")
+      .select("id, role, content, created_at, profiles(username)")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) return $b.text("Ошибка: " + error.message);
+    $b.empty();
+    if (!data.length) $b.html('<p class="text-xs text-gray-400 py-6 text-center">Сообщений пока нет</p>');
+    data.forEach((m) => {
+      const $r = $(`<div class="py-2 border-b border-purple-900/40 text-sm flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <span class="c-who text-xs font-bold"></span>
+            <span class="text-[10px] text-gray-500 ml-1">${new Date(m.created_at).toLocaleString("ru-RU")}</span>
+            <p class="c-text text-gray-200 break-words whitespace-pre-wrap"></p>
+          </div>
+          <button class="c-del text-xs text-red-400 hover:text-red-300 cursor-pointer shrink-0"><i class="fa-solid fa-trash"></i></button>
+        </div>`);
+      const isUser = m.role === "user";
+      $r.find(".c-who")
+        .text(isUser ? m.profiles?.username || "пользователь" : "🤖 ИИ")
+        .addClass(isUser ? "text-pink-400" : "text-blue-400");
+      $r.find(".c-text").text(m.content);
+      $r.find(".c-del").on("click", async () => {
+        const { error: e } = await sb.from("chat_messages").delete().eq("id", m.id);
+        if (e) return showToast("Не удалось удалить", false);
+        $r.remove();
+      });
+      $b.append($r);
     });
   }
 
